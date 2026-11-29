@@ -1,12 +1,13 @@
 # =============================================================================
-#  release.yml : fabrique les installateurs Windows, Linux et macOS sur GitHub
+#  release.yml : fabrique les installateurs Windows et Linux sur GitHub  (EXPÉRIMENTAL)
 # =============================================================================
 #  Ce workflow se lance À LA MAIN (Actions > Release > Run workflow).
 #  Il compile ALLTube sur des serveurs GitHub, puis crée un BROUILLON de release :
 #  rien n'est public tant que tu ne cliques pas sur "Publish release".
 #
 #  IMPORTANT : la version 1.0.0 officielle (Windows) est fabriquée sur ton PC et
-#  ajoutée à la main. Ce workflow sert pour les versions suivantes et pour Linux/Mac.
+#  ajoutée à la main. Ce workflow sert pour les versions suivantes et pour Linux.
+#  macOS n'est pas encore pris en charge (voir ROADMAP.md).
 # =============================================================================
 name: Release
 
@@ -27,17 +28,8 @@ jobs:
         include:
           - name: Windows
             os: windows-latest
-            args: ''
           - name: Linux
             os: ubuntu-22.04
-            args: ''
-          # Ajout de macOS (Apple Silicon et Intel)
-          - name: macOS Apple Silicon
-            os: macos-latest
-            args: '--target aarch64-apple-darwin'
-          - name: macOS Intel
-            os: macos-latest
-            args: '--target x86_64-apple-darwin'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -53,17 +45,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libssl-dev librsvg2-dev patchelf
 
-      # NOUVEAU : Configuration de Rust pour le Mac Intel
-      - name: Ajouter la cible Rust (Mac Intel)
-        if: matrix.name == 'macOS Intel'
-        run: rustup target add x86_64-apple-darwin
-
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri
 
       # Les moteurs sont téléchargés depuis leurs dépôts officiels ET vérifiés par empreinte.
-      # MODIFIÉ : On ajoute un nettoyage et on utilise un miroir plus stable si besoin.
       - name: Moteurs yt-dlp et ffmpeg (Windows)
         if: matrix.os == 'windows-latest'
         shell: pwsh
@@ -71,12 +57,6 @@ jobs:
       - name: Moteurs yt-dlp et ffmpeg (Linux)
         if: matrix.os == 'ubuntu-22.04'
         run: bash scripts/fetch-sidecars.sh
-      
-      # MODIFIÉ : On désactive temporairement le script Mac pour éviter l'erreur "fichier introuvable"
-      # On le réactivera plus tard.
-      # - name: Moteurs yt-dlp et ffmpeg (macOS)
-      #   if: matrix.os == 'macos-latest'
-      #   run: bash scripts/fetch-sidecars-macos.sh ${{ matrix.args }}
 
       - name: Outil de fabrication Tauri
         run: cargo install tauri-cli --version "^2" --locked
@@ -91,4 +71,3 @@ jobs:
           releaseBody: "Voir le CHANGELOG.md / See CHANGELOG.md"
           releaseDraft: true
           prerelease: false
-          args: ${{ matrix.args }} # On passe l'argument (ex: --target) à Tauri
