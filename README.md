@@ -279,3 +279,5 @@ Download page: <https://madjeek-web.github.io/alltube/>
 
 ༄☕︎︎︎ [stripe.com](https://donate.stripe.com/3cI6oH1nUgsy8WZdVHgEg00)
 
+. Thank you for your support
+
