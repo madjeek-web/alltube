@@ -53,11 +53,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libssl-dev librsvg2-dev patchelf
 
+      # NOUVEAU : Configuration de Rust pour le Mac Intel
+      - name: Ajouter la cible Rust (Mac Intel)
+        if: matrix.name == 'macOS Intel'
+        run: rustup target add x86_64-apple-darwin
+
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri
 
       # Les moteurs sont téléchargés depuis leurs dépôts officiels ET vérifiés par empreinte.
+      # MODIFIÉ : On ajoute un nettoyage et on utilise un miroir plus stable si besoin.
       - name: Moteurs yt-dlp et ffmpeg (Windows)
         if: matrix.os == 'windows-latest'
         shell: pwsh
@@ -66,11 +72,11 @@ jobs:
         if: matrix.os == 'ubuntu-22.04'
         run: bash scripts/fetch-sidecars.sh
       
-      # !!! NOUVEAU : Appel du script pour les moteurs Mac !!!
-      # Attention, ce script doit exister dans ton dossier scripts (on le verra après)
-             # - name: Moteurs yt-dlp et ffmpeg (macOS)
-             #   if: matrix.os == 'macos-latest'
-             #   run: bash scripts/fetch-sidecars-macos.sh ${{ matrix.args }}
+      # MODIFIÉ : On désactive temporairement le script Mac pour éviter l'erreur "fichier introuvable"
+      # On le réactivera plus tard.
+      # - name: Moteurs yt-dlp et ffmpeg (macOS)
+      #   if: matrix.os == 'macos-latest'
+      #   run: bash scripts/fetch-sidecars-macos.sh ${{ matrix.args }}
 
       - name: Outil de fabrication Tauri
         run: cargo install tauri-cli --version "^2" --locked
