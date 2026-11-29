@@ -11,7 +11,7 @@
 
 [package]
 name = "alltube"
-version = "1.0.0"
+version = "1.1.0"
 description = "ALLTube : télécharge vidéos et musiques, gratuit, open source, sans limite"
 authors = ["Fabien Conéjéro"]
 repository = "https://github.com/madjeek-web/alltube"
