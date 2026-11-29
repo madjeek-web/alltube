@@ -1,13 +1,12 @@
 # =============================================================================
-#  release.yml : fabrique les installateurs Windows et Linux sur GitHub  (EXPÉRIMENTAL)
+#  release.yml : fabrique les installateurs Windows, Linux et macOS sur GitHub
 # =============================================================================
 #  Ce workflow se lance À LA MAIN (Actions > Release > Run workflow).
 #  Il compile ALLTube sur des serveurs GitHub, puis crée un BROUILLON de release :
 #  rien n'est public tant que tu ne cliques pas sur "Publish release".
 #
 #  IMPORTANT : la version 1.0.0 officielle (Windows) est fabriquée sur ton PC et
-#  ajoutée à la main. Ce workflow sert pour les versions suivantes et pour Linux.
-#  macOS n'est pas encore pris en charge (voir ROADMAP.md).
+#  ajoutée à la main. Ce workflow sert pour les versions suivantes et pour Linux/Mac.
 # =============================================================================
 name: Release
 
@@ -28,8 +27,17 @@ jobs:
         include:
           - name: Windows
             os: windows-latest
+            args: ''
           - name: Linux
             os: ubuntu-22.04
+            args: ''
+          # Ajout de macOS (Apple Silicon et Intel)
+          - name: macOS Apple Silicon
+            os: macos-latest
+            args: '--target aarch64-apple-darwin'
+          - name: macOS Intel
+            os: macos-latest
+            args: '--target x86_64-apple-darwin'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -57,6 +65,12 @@ jobs:
       - name: Moteurs yt-dlp et ffmpeg (Linux)
         if: matrix.os == 'ubuntu-22.04'
         run: bash scripts/fetch-sidecars.sh
+      
+      # !!! NOUVEAU : Appel du script pour les moteurs Mac !!!
+      # Attention, ce script doit exister dans ton dossier scripts (on le verra après)
+             # - name: Moteurs yt-dlp et ffmpeg (macOS)
+             #   if: matrix.os == 'macos-latest'
+             #   run: bash scripts/fetch-sidecars-macos.sh ${{ matrix.args }}
 
       - name: Outil de fabrication Tauri
         run: cargo install tauri-cli --version "^2" --locked
@@ -71,3 +85,4 @@ jobs:
           releaseBody: "Voir le CHANGELOG.md / See CHANGELOG.md"
           releaseDraft: true
           prerelease: false
+          args: ${{ matrix.args }} # On passe l'argument (ex: --target) à Tauri
